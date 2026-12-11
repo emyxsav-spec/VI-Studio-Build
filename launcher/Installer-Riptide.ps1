@@ -42,6 +42,17 @@ try {
    [IO.Compression.ZipFileExtensions]::ExtractToFile($entries[0],(Join-Path $tmp $name),$false)
   }
  }finally{$archive.Dispose()}
+ $installed=Join-Path $Base 'Larp\mods\Riptide.asi'
+ $binary=Join-Path $tmp 'Riptide.asi'
+ $binaryExpected=(Get-Content -LiteralPath (Join-Path $tmp 'Riptide.sha256') -Raw).Trim()
+ if($binaryExpected -notmatch '^[a-fA-F0-9]{64}
+ $local=Join-Path $tmp 'Installer-Precompile.ps1'
+ Copy-Item -LiteralPath $helper -Destination $local
+ & $local -Base $Base
+}catch{Write-Host ('Arret : '+$_.Exception.Message) -ForegroundColor Red;exit 1}
+finally{if($tmp -and (Test-Path -LiteralPath $tmp)){Remove-Item -LiteralPath $tmp -Recurse -Force}}
+ -or (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash -ne $binaryExpected){throw 'Empreinte binaire invalide.'}
+ if((Test-Path -LiteralPath $installed -PathType Leaf) -and (Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash -eq $binaryExpected){Write-Host 'Cette version est deja installee.';return}
  # Run only the locally installed helper, never a downloaded script.
  $local=Join-Path $tmp 'Installer-Precompile.ps1'
  Copy-Item -LiteralPath $helper -Destination $local
