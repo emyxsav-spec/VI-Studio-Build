@@ -1,0 +1,21 @@
+name: Check hosted runner availability
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/runner-check.yml'
+permissions:
+  contents: read
+jobs:
+  runner:
+    name: Test ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 3
+    steps:
+      - name: Confirm runner executes
+        shell: pwsh
+        run: Write-Output "Runner available"
